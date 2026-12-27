@@ -10,17 +10,25 @@ Replaces the Android system on this Chinese 4G USB stick with a lean OpenWrt, in
 
 ## Which modem works
 
-Only the **FY_UZ801_V3.0** board. Sticks that look the same on the outside may have a different board, and this image will not work on them. Take the cover off and look for the text printed on the blue board, next to the Reset button:
+**Take the cover off and check the text on the board before flashing.** Sticks that look the same on the outside may have different boards inside, and the wrong image can leave the modem unable to start.
+
+| Text on the board | Color | Status |
+|---|---|---|
+| `FY_UZ801_V3.0` | blue | ready to use |
+| `FY_UZ801_V2.1` | green | **firmware in progress: do not flash it yet** |
+| anything else | | not supported |
+
+The text is next to the Reset button:
 
 ![FY_UZ801_V3.0 text next to the Reset button](docs/imagens/placa-nome.jpg)
 
-The two sticks below have this same board, only the case color changes:
+The case color does not tell you which board is inside. V3.0 has been seen in these two, and V2.1 in one that looks like the black one:
 
 | Black case | White case |
 |---|---|
 | ![Stick with the black case](docs/imagens/capa-preta.jpg) | ![Stick with the white case](docs/imagens/capa-branca.jpg) |
 
-The board inside:
+The V3.0 board inside:
 
 | Front | Back |
 |---|---|

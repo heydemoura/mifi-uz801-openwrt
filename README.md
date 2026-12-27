@@ -8,17 +8,25 @@ Troca o Android do modem 4G USB chinês, aquele em formato de pen drive, por um 
 
 ## Qual modem serve
 
-Só a placa **FY_UZ801_V3.0**. Modems iguais por fora podem ter outra placa, e nela esta imagem não serve. Tire a capa e procure o texto impresso na placa azul, ao lado do botão Reset:
+**Abra a capa e confira o texto da placa antes de gravar.** Modems iguais por fora podem ter placas diferentes por dentro, e a imagem errada pode deixar o modem sem ligar.
+
+| Texto na placa | Cor | Situação |
+|---|---|---|
+| `FY_UZ801_V3.0` | azul | pronta para usar |
+| `FY_UZ801_V2.1` | verde | **firmware em construção: ainda não grave** |
+| outro | | não serve |
+
+O texto fica ao lado do botão Reset:
 
 ![Texto FY_UZ801_V3.0 ao lado do botão Reset](docs/imagens/placa-nome.jpg)
 
-Os dois modems abaixo têm essa mesma placa, só muda a cor da capa:
+A cor da capa não diz qual é a placa. A V3.0 já apareceu nestas duas, e a V2.1 em uma igual à preta:
 
 | Capa preta | Capa branca |
 |---|---|
 | ![Modem com a capa preta](docs/imagens/capa-preta.jpg) | ![Modem com a capa branca](docs/imagens/capa-branca.jpg) |
 
-A placa por dentro:
+A placa V3.0 por dentro:
 
 | Frente | Verso |
 |---|---|
