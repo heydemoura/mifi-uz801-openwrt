@@ -1,0 +1,154 @@
+# OpenWrt para o modem 4G USB UZ801 V3.0
+
+**Português** | [English](README.en.md)
+
+Troca o Android do modem 4G USB chinês, aquele em formato de pen drive, por um OpenWrt enxuto, com painel próprio em português, gráficos e LEDs funcionando. Baixe o repositório e rode um script: ele faz o backup do seu modem, grava o sistema novo e mantém o IMEI e a calibração que já são dele.
+
+![Visão geral do painel](docs/imagens/tela-visao-geral.jpg)
+
+## Qual modem serve
+
+Só a placa **FY_UZ801_V3.0**. Modems iguais por fora podem ter outra placa, e nela esta imagem não serve. Tire a capa e procure o texto impresso na placa verde.
+
+O script confere o chip, a trava de segurança, o tamanho da memória e as partições, e pede que você digite o texto da placa. Se algo não bater, ele para antes de gravar.
+
+## Instalar
+
+Você precisa de um Linux de 64 bits com Python 3.10 ou mais novo, da biblioteca `libusb`, de 9 GB livres e de um cabo USB de dados. Tudo o que o instalador usa já está no repositório.
+
+```bash
+git clone https://github.com/xToshiro/mifi-uz801-openwrt.git
+cd mifi-uz801-openwrt
+./instalar.sh
+```
+
+Conecte o modem em uma porta USB e espere uns 2 minutos até o Android ligar. O script:
+
+1. confere o computador e os arquivos;
+2. coloca o modem em modo de gravação (EDL) e confere o chip, a memória e as partições;
+3. copia a memória inteira duas vezes e compara as cópias;
+4. guarda à parte o rádio, onde ficam o IMEI e a calibração;
+5. pede o texto impresso na placa e depois um `sim`;
+6. grava o OpenWrt, devolve o rádio do próprio modem e lê tudo de volta para conferir;
+7. reinicia e pede a senha do painel e a do Wi-Fi.
+
+O painel fica em <http://192.168.80.1>, usuário `root`. O Wi-Fi nasce ligado com o nome `OpenWrt`.
+
+**Crie as senhas logo.** Até lá, o painel e o Wi-Fi ficam abertos para quem estiver por perto. Se você pular essa parte no script, faça no painel: a senha dele em Sistema > Administração e a do Wi-Fi em Rede > Wi-Fi.
+
+**Guarde a pasta `backups/` em outro lugar e não publique.** Ela contém o IMEI do seu modem e é o único caminho de volta ao Android.
+
+### Outras opções
+
+| Comando | O que faz |
+|---|---|
+| `./instalar.sh --verificar` | confere os arquivos e o ambiente, sem usar o modem |
+| `./instalar.sh --backup` | só faz o backup |
+| `./instalar.sh --atualizar` | grava a versão desta pasta e mantém as configurações |
+| `./instalar.sh --voltar-android` | devolve o sistema original a partir do backup |
+
+### Se parar no meio
+
+Rode `./instalar.sh` de novo. Ele acha o backup daquele modem e continua. O modo EDL fica no chip, então o modem continua acessível pelo cabo mesmo sem sistema. Se ele não responder, desconecte e conecte de novo.
+
+Se o OpenWrt já foi gravado mas não abre, o modem para em fastboot sozinho depois de três partidas que não terminam. Rode `sudo fastboot oem edl` e depois o `./instalar.sh`. O `fastboot` vem do pacote de mesmo nome da sua distribuição. Esse caminho ainda não foi testado em um modem real.
+
+### Registros
+
+A tela mostra cada etapa com a hora e, nas demoradas, a porcentagem e o tempo que falta. O script também guarda tudo em `trabalho/registros/`, uma pasta por execução:
+
+- `instalador.log`: o resumo, com a duração de cada etapa e o motivo de uma parada. Não leva senha nem IMEI, então é o arquivo certo para pedir ajuda.
+- os outros arquivos: a saída completa do programa de gravação. Podem ter o número de série do chip; olhe antes de publicar.
+
+## O que vem
+
+- OpenWrt 25.12.7, kernel 6.12, sem serviços extras. Dá para instalar pacotes depois.
+- Painel claro e escuro, no computador e no celular.
+- Gráficos de temperatura, processador, tráfego, Wi-Fi e sinal da operadora.
+- Registro de sinal e temperatura a cada 2 minutos, para baixar em CSV. Ocupa até 8 MB e não se perde ao desligar.
+- LEDs com aviso de Wi-Fi, 4G e temperatura, com as cores em sequência enquanto o modem liga.
+- APNs da Vivo, Claro e TIM.
+- Sistema de recuperação separado, para quando o principal não abre.
+
+| | |
+|---|---|
+| ![Login](docs/imagens/tela-login.jpg) | ![Sobre](docs/imagens/tela-sobre.jpg) |
+| ![Tema claro](docs/imagens/tela-visao-geral-clara.jpg) | ![Visão geral no celular](docs/imagens/tela-celular.jpg) |
+
+As telas usam dados inventados.
+
+## LEDs
+
+| LED | Lugar | Significado |
+|---|---|---|
+| Azul, piscada a cada 5 segundos | ícone de Wi-Fi | Wi-Fi ligado |
+| Verde, piscada a cada 5 segundos | ícone de sinal | 4G conectado |
+| Verde, piscando rápido | ícone de sinal | procurando a operadora |
+| Vermelho, piscada a cada 5 segundos | ícone de sinal | sem chip ou falha no 4G |
+| Vermelho, piscando rápido | ícone de sinal | 75 °C ou mais |
+| As três cores em sequência | os dois | ligando |
+
+## Botão Reset
+
+Com o modem ligado, segure por uns 8 segundos e solte: isso **apaga as configurações e as senhas**, e ele volta como recém-instalado em cerca de 1 minuto. Serve para quem esqueceu a senha. Um toque curto não faz nada.
+
+## Velocidade e temperatura
+
+Medidas feitas em um modem, conectado a um notebook:
+
+| Medida | Resultado |
+|---|---|
+| 4G da Claro, pelo cabo USB | 16 Mbit/s para baixar, 11 a 15 para enviar |
+| Cabo USB, sem 4G | 78 Mbit/s |
+| Wi-Fi, perto de vários roteadores | 9 a 17 Mbit/s |
+| Temperatura em uso leve | 48 a 55 °C |
+| Temperatura usando o 4G no máximo, por 1 minuto | até 60 °C |
+| Temperatura com os 4 núcleos ocupados, por 10 minutos | 73 a 75 °C, estável |
+
+O chip é limitado a 800 MHz para esquentar menos, e o sistema reduz mais quando ele chega a 75 °C. O Wi-Fi é só de 2,4 GHz e rende menos em lugar com muitas redes.
+
+## O que já foi testado
+
+| Item | Situação |
+|---|---|
+| OpenWrt nesta placa: USB, Wi-Fi, LEDs, painel | funciona em um modem real |
+| Backup, gravação e IMEI mantido | funciona em um modem real |
+| Internet com chip da operadora | funciona em um modem real, com chip da Claro no 4G |
+| Botão Reset | funciona em um modem real |
+| Atualizar mantendo as configurações | funciona em um modem real, pelo próprio OpenWrt |
+| Sistema de recuperação | abre em um modem real |
+| `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado |
+| Volta ao Android (`--voltar-android`) | só em modem simulado |
+
+O modem real foi gravado com as mesmas imagens e o mesmo gravador, comandados passo a passo, sem o `instalar.sh`.
+
+Bandas LTE: 1, 3, 5, 7, 8, 20, 38, 40 e 41. O modem não tem a banda 28 (700 MHz). Onde a operadora só usa essa banda, ele cai para 3G ou fica sem sinal.
+
+Você grava por sua conta e risco. O projeto não tem garantia.
+
+## Segurança
+
+- Não há senha de fábrica, nem no painel nem no Wi-Fi: crie as duas logo no primeiro acesso.
+- O modo de recuperação não pede senha. Quem tiver o modem na mão e um cabo consegue entrar nele.
+- A atualização da chave de pacotes é manual: rode `apk-key-refresh` no modem se a instalação de pacotes reclamar da assinatura.
+
+## Pastas
+
+| Pasta | Conteúdo |
+|---|---|
+| `firmware/` | imagens prontas e o gravador |
+| `ferramentas/` | programa de gravação e bibliotecas, sem precisar instalar |
+| `codigo/` | painel, serviços, alterações no projeto base e script para recompilar |
+| `testes/` | modem simulado usado para testar o instalador |
+| `docs/` | imagens e [detalhes da placa](docs/hardware.md) |
+| `LICENSES/` | licenças de terceiros |
+
+Para recompilar: `./codigo/compilar.sh` (usa docker e, só neste caso, internet).
+
+## Créditos e licenças
+
+Criado por **Jairo Ivo - [xToshiro](https://github.com/xToshiro)**. O código próprio usa a [GPL-3.0](LICENSE).
+
+O projeto depende do trabalho de [OpenWrt](https://openwrt.org), [msm8916-openwrt](https://github.com/akbar-npj/msm8916-openwrt), [LuCI](https://github.com/openwrt/luci), [msm8916-mainline](https://github.com/msm8916-mainline) e [edl](https://github.com/bkerler/edl). Cada parte mantém a própria licença: veja [LICENSES/README.md](LICENSES/README.md).
+
+Este projeto não tem ligação com a Qualcomm nem com o fabricante do modem.

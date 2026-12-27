@@ -1,0 +1,237 @@
+diff --git a/diffconfigs/uz801 b/diffconfigs/uz801
+index c835ccf..5e3f370 100644
+--- a/diffconfigs/uz801
++++ b/diffconfigs/uz801
+@@ -19,7 +19,7 @@ CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y
+ CONFIG_LIBQMI_COLLECTION_FULL=y
+ CONFIG_LIBQMI_WITH_MBIM_QMUX=y
+ CONFIG_LIBQMI_WITH_QRTR_GLIB=y
+-CONFIG_LUCI_LANG_zh_Hans=y
++CONFIG_LUCI_LANG_pt_BR=y
+ CONFIG_MODEMMANAGER_WITH_MBIM=y
+ CONFIG_MODEMMANAGER_WITH_NETIFD=y
+ CONFIG_MODEMMANAGER_WITH_QMI=y
+diff --git a/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh b/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh
+deleted file mode 100755
+index 5a81abc..0000000
+--- a/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh
++++ /dev/null
+@@ -1,12 +0,0 @@
+-#!/bin/sh
+-# apk commit hook: refresh the feed signing key before a package operation
+-# commits, so a key that rotated while the device was running cannot make the
+-# next install fail with "UNTRUSTED signature".
+-#
+-# One attempt, no retries (apk only reaches the commit stage after a
+-# successful download, so the network is proven up).  ALWAYS exit 0: a
+-# non-zero pre-commit hook aborts the whole transaction.
+-
+-RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-
+-exit 0
+diff --git a/msm89xx/base-files/etc/board.d/02_network b/msm89xx/base-files/etc/board.d/02_network
+index e0ff08c..720e759 100755
+--- a/msm89xx/base-files/etc/board.d/02_network
++++ b/msm89xx/base-files/etc/board.d/02_network
+@@ -8,7 +8,7 @@ board_config_update
+ 
+ # MSM8916 4G USB dongles operate as Wi-Fi / USB router without eth0
+ ucidef_set_interface_lan "usb0"
+-ucidef_set_country "US"
++ucidef_set_country "BR"
+ ucidef_set_wireless "all" "OpenWrt" "none"
+ 
+ board_config_flush
+diff --git a/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh b/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh
+deleted file mode 100755
+index 2e39184..0000000
+--- a/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh
++++ /dev/null
+@@ -1,16 +0,0 @@
+-#!/bin/sh
+-# Refresh the feed signing key whenever a network interface comes up.
+-#
+-# The boot-time run (init.d/apk-key-refresh) may have found no network yet --
+-# the modem takes about a minute to attach -- and a device that gets its
+-# connection later (WWAN attach, station associate, WAN cable) would keep a
+-# stale key until the next reboot.  One attempt, no retries: a hotplug script
+-# must never block, and apk-key-refresh is a no-op when the key already
+-# matches (it only replaces the file on an actual difference).
+-
+-[ "$ACTION" = "ifup" ] || exit 0
+-[ "$INTERFACE" = "lo" ] && exit 0
+-
+-RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-
+-exit 0
+diff --git a/msm89xx/base-files/etc/init.d/apk-key-refresh b/msm89xx/base-files/etc/init.d/apk-key-refresh
+deleted file mode 100755
+index f9107cc..0000000
+--- a/msm89xx/base-files/etc/init.d/apk-key-refresh
++++ /dev/null
+@@ -1,25 +0,0 @@
+-#!/bin/sh /etc/rc.common
+-# SPDX-License-Identifier: GPL-2.0-only
+-#
+-# apk-key-refresh -- keep the custom-feed signing key in sync with the
+-# canonical key published at a stable URL.  See /usr/sbin/apk-key-refresh.
+-
+-START=98
+-STOP=10
+-USE_PROCD=1
+-
+-start_service() {
+-	procd_open_instance
+-	procd_set_param command /usr/sbin/apk-key-refresh
+-	# No `respawn` here: this is a one-shot, not a daemon.  The script
+-	# carries its own boot-time retry loop (15 tries, 20 s apart) to ride
+-	# out the modem attach delay, and it exits 1 (with a log line) when the
+-	# feed URL stays unreachable.  With `respawn 3600 5 5` procd counted that
+-	# expected offline exit as a crash and respawned it, so every boot before
+-	# the modem is up ended in "Instance apk-key-refresh::instance1 s in a
+-	# crash loop 6 crashes" -- a false alarm on a device whose whole job is
+-	# being offline for the first minute.
+-	procd_set_param stdout 1
+-	procd_set_param stderr 1
+-	procd_close_instance
+-}
+diff --git a/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh b/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh
+deleted file mode 100644
+index 7a7a554..0000000
+--- a/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh
++++ /dev/null
+@@ -1,20 +0,0 @@
+-# Interactive shells: heal a stale feed signing key before apk touches the
+-# feed, so a device running an old image cannot fail `apk update` with
+-# "UNTRUSTED signature".
+-#
+-# The refresh is best-effort: it warns (on stderr) when the key is stale and
+-# when a refresh attempt fails, but it NEVER blocks or fails the apk command --
+-# `command apk` always runs, whatever the refresh did.  A function, not an
+-# alias: no recursion.  Non-interactive callers are covered by the boot-time
+-# run, the iface hotplug hook and the apk commit hook instead.
+-
+-if [ -x /usr/sbin/apk-key-refresh ]; then
+-	apk() {
+-		case "${1:-}" in
+-			update|add|upgrade|fix)
+-				RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-				;;
+-		esac
+-		command apk "$@"
+-	}
+-fi
+diff --git a/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh b/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh
+deleted file mode 100755
+index 69bc604..0000000
+--- a/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh
++++ /dev/null
+@@ -1,9 +0,0 @@
+-#!/bin/sh
+-# Enable the custom-feed signing-key self-heal service on every boot.  A device
+-# flashed with an image that embedded a stale key would otherwise reject the
+-# feed with "UNTRUSTED signature"; this keeps it in sync with the canonical key
+-# at the stable URL.  See /usr/sbin/apk-key-refresh.
+-
+-[ -x /etc/init.d/apk-key-refresh ] && /etc/init.d/apk-key-refresh enable
+-
+-exit 0
+diff --git a/msm89xx/base-files/usr/sbin/wifi-defaults b/msm89xx/base-files/usr/sbin/wifi-defaults
+index 2a5238e..4c437b6 100755
+--- a/msm89xx/base-files/usr/sbin/wifi-defaults
++++ b/msm89xx/base-files/usr/sbin/wifi-defaults
+@@ -24,6 +24,7 @@
+ #
+ 
+ for _radio in $(uci show wireless 2>/dev/null | sed -n 's/^\(wireless\.[^.]*\)=wifi-device$/\1/p'); do
++	[ -n "$(uci -q get "$_radio.country")" ] || uci set "$_radio.country=BR"
+ 	[ -n "$(uci -q get "$_radio.txpower")" ] && continue
+ 	uci set "$_radio.txpower=20"
+ done
+diff --git a/msm89xx/image/msm8916.mk b/msm89xx/image/msm8916.mk
+index 35c719c..a773bbd 100644
+--- a/msm89xx/image/msm8916.mk
++++ b/msm89xx/image/msm8916.mk
+@@ -63,16 +63,28 @@ define Device/yiming-uz801v3
+ 	DEVICE_MODEL := uz801v3
+ 	SUPPORTED_DEVICES := yiming,uz801-v3
+ 	FILESYSTEMS := squashfs
++	GPT_RECOVERY := 1
+ 	DEVICE_PACKAGES := msm89xx-scripts wpad-basic-wolfssl rmtfs uci-usb-gadget \
+ 		block-mount f2fs-tools tar \
+ 		msm-firmware-dumper reboot-edl qcom-carrier-autocfg \
+ 		464xlat kmod-nat46 \
+-		diag-efs diag-logtool msm89xx-firmware-upgrade luci-app-update-notify luci-app-led-setup
++		mifi-uz801 \
++		-kmod-btqcomsmd -kmod-btqca -bluez-daemon -bluez-utils -bluez-tools \
++		-bt-ssp-guard -bt-spp -luci-app-tailscale-community -zerotier \
++		-luci-app-wol -etherwake -luci-app-filemanager -luci-app-sms-manager \
++		-luci-app-clients -luci-app-cpu-perf -luci-app-cups -luci-app-update-notify \
++		-luci-app-firmware-upgrade -luci-app-wifi-sta -luci-theme-feelgood \
++		-wireguard-tools -kmod-wireguard -luci-proto-wireguard \
++		-strace -trace-cmd -libtraceevent -libtracefs -rrdtool1 -librrd1 \
++		-lm-sensors -libsensors -mtools -xxd
+ 	# Some uz801v3 sticks report 7,400,000 sectors from `edl printgpt` (#173);
+ 	# the other tables do not fit those and flash.sh refuses rather than
+ 	# writing a backup header past the last sector.
+ 	ARTIFACTS += squashfs-gpt-7400000.bin
+ 	ARTIFACT/squashfs-gpt-7400000.bin := generate-squashfs-gpt-size 7400000
++	# A FY_UZ801_V3.0 usada nos testes tem 7.471.104 setores.
++	ARTIFACTS += squashfs-gpt-7471104.bin
++	ARTIFACT/squashfs-gpt-7471104.bin := generate-squashfs-gpt-size 7471104
+ endef
+ TARGET_DEVICES += yiming-uz801v3
+ 
+diff --git a/packages/msm89xx-scripts/root/etc/hotplug.d/ieee80211/99-wifi-led b/packages/msm89xx-scripts/root/etc/hotplug.d/ieee80211/99-wifi-led
+index 5f68510..847ff7d 100644
+--- a/packages/msm89xx-scripts/root/etc/hotplug.d/ieee80211/99-wifi-led
++++ b/packages/msm89xx-scripts/root/etc/hotplug.d/ieee80211/99-wifi-led
+@@ -1,4 +1,6 @@
+ #!/bin/sh
++# UZ801: os LEDs sao do mifi-leds
++[ -x /usr/sbin/mifi-leds ] && exit 0
+ 
+ # The phy index changes on every driver reload (rmmod/modprobe), so accept any
+ # phy -- there is a single wifi phy on these boards.  The 2 s poll in
+diff --git a/packages/msm89xx-scripts/root/etc/hotplug.d/iface/99-modem-led b/packages/msm89xx-scripts/root/etc/hotplug.d/iface/99-modem-led
+index b156581..89636f5 100755
+--- a/packages/msm89xx-scripts/root/etc/hotplug.d/iface/99-modem-led
++++ b/packages/msm89xx-scripts/root/etc/hotplug.d/iface/99-modem-led
+@@ -1,4 +1,6 @@
+ #!/bin/sh
++# UZ801: os LEDs sao do mifi-leds
++[ -x /usr/sbin/mifi-leds ] && exit 0
+ 
+ #
+ # The data-activity blink belongs to the 'data' role.  On HMUF02-V5 the blue
+diff --git a/packages/msm89xx-scripts/root/usr/sbin/time-sync b/packages/msm89xx-scripts/root/usr/sbin/time-sync
+index 691c139..479bf46 100755
+--- a/packages/msm89xx-scripts/root/usr/sbin/time-sync
++++ b/packages/msm89xx-scripts/root/usr/sbin/time-sync
+@@ -46,7 +46,7 @@ TIME_FILE=${TIME_SYNC_TIME_FILE:-/etc/time-last}
+ YEAR_FLOOR=${TIME_SYNC_YEAR_FLOOR:-2024}
+ QMI_DEV=${TIME_SYNC_QMI_DEV:-/dev/wwan0qmi0}
+ GEO_URL=${TIME_SYNC_GEO_URL:-https://ipapi.co/json/}
+-GEO_ENABLED=${TIME_SYNC_GEO:-1}
++GEO_ENABLED=${TIME_SYNC_GEO:-0}
+ SAVE_INTERVAL=${TIME_SYNC_SAVE_INTERVAL:-1800}
+ NTP_TIMEOUT=${TIME_SYNC_NTP_TIMEOUT:-8}
+ SYSTEM_INIT=${TIME_SYNC_SYSTEM_INIT:-/etc/init.d/system}
+diff --git a/packages/qcom-carrier-autocfg/files/custom-apns.tsv b/packages/qcom-carrier-autocfg/files/custom-apns.tsv
+index 14bd2c8..2482960 100644
+--- a/packages/qcom-carrier-autocfg/files/custom-apns.tsv
++++ b/packages/qcom-carrier-autocfg/files/custom-apns.tsv
+@@ -21,3 +21,13 @@
+ # 405861	Reliance Jio	jionet	ipv4v6	4g	generic/apac/reliance/commerci/mcfg_sw.mbn
+ #
+ # Add your custom carrier entries below:
++
++# Brasil (dados derivados do AOSP, Apache-2.0)
++72406	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72410	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72411	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72423	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72405	Claro	java.claro.com.br	ipv4	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72402	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72403	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72404	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn

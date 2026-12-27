@@ -1,0 +1,48 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LEDs do UZ801 V3.0. Azul fica no icone de Wi-Fi; verde e vermelho, no de sinal.
+#   azul: Wi-Fi no ar   verde: 4G   vermelho: sem chip, falha ou quente demais
+AZUL=blue:wlan; VERDE=green:wan; VERM=red:power
+L=${MIFI_LEDS:-/sys/class/leds}; QUENTE=75000
+
+# led <nome> <off|pulse|fast>; so escreve quando muda
+#   pulse = piscada curta a cada 5 s; fast = 0,25 s/0,25 s
+led() {
+	[ -e "$L/$1/trigger" ] || return
+	local k=${1%%:*}
+	eval "[ \"\$S_$k\" = $2 ]" && return
+	eval "S_$k=$2"
+	case $2 in
+		off)   echo none > $L/$1/trigger; echo 0 > $L/$1/brightness; return;;
+		pulse) on=150; off=4850;;
+		fast)  on=250; off=250;;
+	esac
+	echo timer > $L/$1/trigger; echo $on > $L/$1/delay_on; echo $off > $L/$1/delay_off
+}
+
+for l in $AZUL $VERDE $VERM; do led $l off; done
+
+# Ao ligar o modem: cores em sequencia ate o Wi-Fi entrar no ar
+if [ "$(cut -d. -f1 /proc/uptime)" -lt 90 ] && [ ! -e /tmp/mifi-giroflex ]; then
+	: > /tmp/mifi-giroflex
+	/usr/sbin/mifi-giroflex
+fi
+
+T=
+for z in /sys/class/thermal/thermal_zone*; do [ "$(cat $z/type 2>/dev/null)" = cpu0-1-thermal ] && T=$z/temp; done
+
+while :; do
+	if iw dev 2>/dev/null | grep -q 'type AP'; then led $AZUL pulse; else led $AZUL off; fi
+
+	# 4G: verde = conectado, verde rapido = procurando, vermelho = sem chip ou falha
+	v=off
+	case "$(mmcli -m any -K 2>/dev/null | sed -n 's/^modem\.generic\.state *: *//p')" in
+		connected) led $VERDE pulse;;
+		enabling|enabled|searching|registered|connecting|initializing) led $VERDE fast;;
+		*) led $VERDE off; v=pulse;;
+	esac
+	t=0; [ -n "$T" ] && t=$(cat $T 2>/dev/null)
+	[ "${t:-0}" -ge $QUENTE ] && v=fast
+	led $VERM $v
+	sleep 5
+done
