@@ -144,10 +144,10 @@ The chip is limited to 800 MHz to run cooler, and the system slows it down furth
 | Reset button | works on a real modem |
 | Updating while keeping the settings | works on a real modem, from OpenWrt itself |
 | Recovery system | starts on a real modem |
-| `instalar.sh`, with interrupted flashing and other failures | simulated modem only |
-| Going back to Android (`--voltar-android`) | simulated modem only |
-
-The real modem was flashed with the same images and the same flasher, run step by step, without `instalar.sh`.
+| Going back to Android (`--voltar-android`) | works on a real modem, in 18 minutes |
+| `instalar.sh`, from Android to OpenWrt with passwords | works on a real modem, in 18 minutes |
+| `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 14 cases |
+| `instalar.sh` turning on USB debugging by itself | not tested: it was already on in the real modem |
 
 LTE bands: 1, 3, 5, 7, 8, 20, 38, 40 and 41. The modem does not have band 28 (700 MHz). Where the carrier only uses that band, it falls back to 3G or has no signal.
 

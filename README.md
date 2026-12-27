@@ -131,10 +131,10 @@ O chip é limitado a 800 MHz para esquentar menos, e o sistema reduz mais quando
 | Botão Reset | funciona em um modem real |
 | Atualizar mantendo as configurações | funciona em um modem real, pelo próprio OpenWrt |
 | Sistema de recuperação | abre em um modem real |
-| `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado |
-| Volta ao Android (`--voltar-android`) | só em modem simulado |
-
-O modem real foi gravado com as mesmas imagens e o mesmo gravador, comandados passo a passo, sem o `instalar.sh`.
+| Volta ao Android (`--voltar-android`) | funciona em um modem real, em 18 minutos |
+| `instalar.sh`, do Android até o OpenWrt com senhas | funciona em um modem real, em 18 minutos |
+| `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado, 14 casos |
+| `instalar.sh` ligando sozinho a depuração USB | não testado: no modem real ela já estava ligada |
 
 Bandas LTE: 1, 3, 5, 7, 8, 20, 38, 40 e 41. O modem não tem a banda 28 (700 MHz). Onde a operadora só usa essa banda, ele cai para 3G ou fica sem sinal.
 
