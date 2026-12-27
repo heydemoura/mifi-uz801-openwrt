@@ -12,6 +12,14 @@ Só a placa **FY_UZ801_V3.0**. Modems iguais por fora podem ter outra placa, e n
 
 ![Texto FY_UZ801_V3.0 ao lado do botão Reset](docs/imagens/placa-nome.jpg)
 
+Os dois modems abaixo têm essa mesma placa, só muda a cor da capa:
+
+| Capa preta | Capa branca |
+|---|---|
+| ![Modem com a capa preta](docs/imagens/capa-preta.jpg) | ![Modem com a capa branca](docs/imagens/capa-branca.jpg) |
+
+A placa por dentro:
+
 | Frente | Verso |
 |---|---|
 | ![Frente da placa, com o suporte do chip](docs/imagens/placa-frente.jpg) | ![Verso da placa, com a blindagem](docs/imagens/placa-verso.jpg) |

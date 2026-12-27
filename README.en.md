@@ -14,6 +14,14 @@ Only the **FY_UZ801_V3.0** board. Sticks that look the same on the outside may h
 
 ![FY_UZ801_V3.0 text next to the Reset button](docs/imagens/placa-nome.jpg)
 
+The two sticks below have this same board, only the case color changes:
+
+| Black case | White case |
+|---|---|
+| ![Stick with the black case](docs/imagens/capa-preta.jpg) | ![Stick with the white case](docs/imagens/capa-branca.jpg) |
+
+The board inside:
+
 | Front | Back |
 |---|---|
 | ![Front of the board, with the SIM holder](docs/imagens/placa-frente.jpg) | ![Back of the board, with the shield](docs/imagens/placa-verso.jpg) |
