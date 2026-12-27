@@ -252,7 +252,7 @@ confere_placa_android() {
 confirma_placa() {
 	passo "Confirmando a placa"
 	echo "Modems iguais por fora podem ter outra placa, e nela esta imagem não serve."
-	echo "Tire a capa e procure o texto impresso na placa verde, como FY_UZ801_V3.0."
+	echo "Tire a capa e procure o texto impresso na placa, como FY_UZ801_V3.0."
 	local r
 	read -r -p "Digite o texto da placa exatamente como está: " r || r=""
 	r=${r^^}; r=${r//[ -]/_}

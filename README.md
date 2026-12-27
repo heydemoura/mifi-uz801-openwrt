@@ -8,7 +8,13 @@ Troca o Android do modem 4G USB chinês, aquele em formato de pen drive, por um 
 
 ## Qual modem serve
 
-Só a placa **FY_UZ801_V3.0**. Modems iguais por fora podem ter outra placa, e nela esta imagem não serve. Tire a capa e procure o texto impresso na placa verde.
+Só a placa **FY_UZ801_V3.0**. Modems iguais por fora podem ter outra placa, e nela esta imagem não serve. Tire a capa e procure o texto impresso na placa azul, ao lado do botão Reset:
+
+![Texto FY_UZ801_V3.0 ao lado do botão Reset](docs/imagens/placa-nome.jpg)
+
+| Frente | Verso |
+|---|---|
+| ![Frente da placa, com o suporte do chip](docs/imagens/placa-frente.jpg) | ![Verso da placa, com a blindagem](docs/imagens/placa-verso.jpg) |
 
 O script confere o chip, a trava de segurança, o tamanho da memória e as partições, e pede que você digite o texto da placa. Se algo não bater, ele para antes de gravar.
 

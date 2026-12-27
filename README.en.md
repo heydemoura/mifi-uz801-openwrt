@@ -10,7 +10,13 @@ Replaces the Android system on this Chinese 4G USB stick with a lean OpenWrt, in
 
 ## Which modem works
 
-Only the **FY_UZ801_V3.0** board. Sticks that look the same on the outside may have a different board, and this image will not work on them. Take the cover off and look for the text printed on the green board.
+Only the **FY_UZ801_V3.0** board. Sticks that look the same on the outside may have a different board, and this image will not work on them. Take the cover off and look for the text printed on the blue board, next to the Reset button:
+
+![FY_UZ801_V3.0 text next to the Reset button](docs/imagens/placa-nome.jpg)
+
+| Front | Back |
+|---|---|
+| ![Front of the board, with the SIM holder](docs/imagens/placa-frente.jpg) | ![Back of the board, with the shield](docs/imagens/placa-verso.jpg) |
 
 The script checks the chip, the security lock, the memory size and the partitions, and asks you to type the text printed on the board. If something does not match, it stops before writing.
 
