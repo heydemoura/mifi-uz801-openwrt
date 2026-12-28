@@ -154,9 +154,9 @@ The chip is limited to 800 MHz to run cooler, and the system slows it down furth
 | Internet with a Claro SIM on 4G | works | works |
 | Reset button | works | works |
 | `instalar.sh`, from Android to OpenWrt with passwords | works, in 18 minutes | works, in 18 minutes |
-| Going back to Android (`--voltar-android`) | works, in 18 minutes | not tested |
-| Updating while keeping the settings, from OpenWrt | works | not tested |
-| Recovery system | starts | not tested |
+| Going back to Android (`--voltar-android`) | works, in 18 minutes | works, in 18 minutes |
+| Updating while keeping the settings, from OpenWrt | works | works |
+| Recovery system | starts | starts |
 | `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 15 cases | simulated modem only |
 
 "Works" means tested on one real modem of each board. The request the installer uses to turn on Android USB debugging worked on the V2.1, sent separately.

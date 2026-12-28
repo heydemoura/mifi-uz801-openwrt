@@ -141,9 +141,9 @@ O chip é limitado a 800 MHz para esquentar menos, e o sistema reduz mais quando
 | Internet com chip da Claro no 4G | funciona | funciona |
 | Botão Reset | funciona | funciona |
 | `instalar.sh`, do Android até o OpenWrt com senhas | funciona, em 18 minutos | funciona, em 18 minutos |
-| Volta ao Android (`--voltar-android`) | funciona, em 18 minutos | não testado |
-| Atualizar mantendo as configurações, pelo OpenWrt | funciona | não testado |
-| Sistema de recuperação | abre | não testado |
+| Volta ao Android (`--voltar-android`) | funciona, em 18 minutos | funciona, em 18 minutos |
+| Atualizar mantendo as configurações, pelo OpenWrt | funciona | funciona |
+| Sistema de recuperação | abre | abre |
 | `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado, 15 casos | só em modem simulado |
 
 "Funciona" quer dizer testado em um modem real de cada placa. O pedido que o instalador usa para ligar a depuração USB do Android funcionou na V2.1, enviado à parte.
