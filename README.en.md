@@ -86,6 +86,8 @@ The panel is at <http://192.168.80.1>, user `root`. Wi-Fi starts turned on with 
 | `./instalar.sh --voltar-android` | restores the original system from the backup |
 | `--vpn`, along with the installation or `--atualizar` | uses the image [with WireGuard and Tailscale](#with-wireguard-and-tailscale) |
 
+Until 2026-12-28, `--atualizar` could turn the old LED services back on, and they compete with this project's own LED service. The current images no longer do that, but they don't turn off what was already back on. If that is your case, disable `modem-led-monitor` and `wifi-led-monitor` once under Sistema > Inicialização (startup) and restart the modem.
+
 ### If it stops halfway
 
 Run `./instalar.sh` again. It finds that modem's backup and continues. EDL mode lives in the chip itself, so the modem can still be reached over the cable even without a system. If it does not respond, unplug it and plug it back in.

@@ -73,6 +73,8 @@ O painel fica em <http://192.168.80.1>, usuário `root`. O Wi-Fi nasce ligado co
 | `./instalar.sh --voltar-android` | devolve o sistema original a partir do backup |
 | `--vpn`, junto da instalação ou do `--atualizar` | usa a imagem [com WireGuard e Tailscale](#com-wireguard-e-tailscale) |
 
+Até 28/12/2026, o `--atualizar` podia religar os serviços antigos de LED, que disputam os LEDs com os deste projeto. As imagens atuais não fazem mais isso, mas não desligam o que já foi religado. Se for o seu caso, desative uma vez `modem-led-monitor` e `wifi-led-monitor` em Sistema > Inicialização e reinicie o modem.
+
 ### Se parar no meio
 
 Rode `./instalar.sh` de novo. Ele acha o backup daquele modem e continua. O modo EDL fica no chip, então o modem continua acessível pelo cabo mesmo sem sistema. Se ele não responder, desconecte e conecte de novo.
