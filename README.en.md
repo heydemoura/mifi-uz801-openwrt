@@ -84,6 +84,7 @@ The panel is at <http://192.168.80.1>, user `root`. Wi-Fi starts turned on with 
 | `./instalar.sh --backup` | only makes the backup |
 | `./instalar.sh --atualizar` | writes the version in this folder and keeps your settings |
 | `./instalar.sh --voltar-android` | restores the original system from the backup |
+| `--vpn`, along with the installation or `--atualizar` | uses the image [with WireGuard and Tailscale](#with-wireguard-and-tailscale) |
 
 ### If it stops halfway
 
@@ -97,6 +98,24 @@ The screen shows each step with the time and, for the slow ones, the percentage 
 
 - `instalador.log`: the summary, with how long each step took and why it stopped. It holds no passwords or IMEI, so it is the right file to share when asking for help.
 - the other files: the full output of the flashing program. They may contain the chip's serial number; check them before publishing.
+
+## With WireGuard and Tailscale
+
+The repository has two images. The standard one has no VPN. The other is the same image with [WireGuard](https://www.wireguard.com) and [Tailscale](https://tailscale.com) already installed. To use that one, add `--vpn`:
+
+| Situation | Command |
+|---|---|
+| Modem still on Android | `./instalar.sh --vpn` |
+| Modem already on this project's OpenWrt | `./instalar.sh --atualizar --vpn` |
+
+The second command keeps your settings. Always use `--vpn` when updating: without it the standard image is written and the VPNs are gone.
+
+- **WireGuard:** under Rede > Interfaces, click "Adicionar nova interface..." (add new interface) and choose the WireGuard VPN protocol. Put the interface in a firewall zone.
+- **Tailscale:** starts turned off. Under Sistema > Inicialização (startup), on the `tailscale` line, enable it and then click Iniciar (start). Log in under Serviços > Tailscale, on the "Account Settings" tab.
+
+Once Tailscale is connected, the devices in your account can reach the modem's panel. Create the panel password first.
+
+Turned on and not logged in, Tailscale used about 35 MB of memory. Turned off, it uses nothing.
 
 ## What you get
 
@@ -157,7 +176,12 @@ The chip is limited to 800 MHz to run cooler, and the system slows it down furth
 | Going back to Android (`--voltar-android`) | works, in 18 minutes | works, in 18 minutes |
 | Updating while keeping the settings, from OpenWrt | works | works |
 | Recovery system | starts | starts |
-| `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 15 cases | simulated modem only |
+| `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 16 cases | simulated modem only |
+| VPN image: `--atualizar --vpn`, keeping the settings | not tested | works |
+| VPN image: `--vpn` starting from Android | simulated modem only | simulated modem only |
+| WireGuard: tunnel to a laptop, over the USB port | not tested | works, at about 95 Mbit/s |
+| Tailscale: starting, opening its page and staying on or off after a restart and an update | not tested | works |
+| Tailscale with an account, and VPN over 4G | not tested | not tested |
 
 "Works" means tested on one real modem of each board. The request the installer uses to turn on Android USB debugging worked on the V2.1, sent separately.
 
@@ -186,14 +210,14 @@ You flash it at your own risk. The project comes with no warranty.
 
 | Folder | Contents |
 |---|---|
-| `firmware/` | ready-made images and the flasher |
+| `firmware/` | ready-made images and the flasher; `vpn/` holds the system with WireGuard and Tailscale |
 | `ferramentas/` | flashing program and libraries, nothing to install |
 | `codigo/` | panel, services, changes to the base project and the rebuild script |
 | `testes/` | simulated modem used to test the installer |
 | `docs/` | images and [board details](docs/hardware.md) (in Portuguese) |
 | `LICENSES/` | third-party licenses |
 
-To rebuild: `./codigo/compilar.sh` (uses docker and, only in this case, the internet).
+To rebuild: `./codigo/compilar.sh`, or `./codigo/compilar.sh --vpn` (uses docker and, only in this case, the internet).
 
 ## Credits and licenses
 
