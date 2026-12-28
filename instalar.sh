@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Instalador do OpenWrt para o modem USB UZ801 com a placa FY_UZ801_V3.0.
+# Instalador do OpenWrt para o modem USB UZ801 com a placa FY_UZ801_V3.0 ou FY_UZ801_V2.1.
 # Tudo o que ele usa esta nesta pasta; nada e baixado da internet.
 set -uo pipefail
 
@@ -252,12 +252,14 @@ confere_placa_android() {
 confirma_placa() {
 	passo "Confirmando a placa"
 	echo "Modems iguais por fora podem ter outra placa, e nela esta imagem não serve."
-	echo "Tire a capa e procure o texto impresso na placa, como FY_UZ801_V3.0."
+	echo "Tire a capa e procure o texto impresso na placa, ao lado do botão Reset: FY_UZ801_V3.0 ou FY_UZ801_V2.1."
 	local r
 	read -r -p "Digite o texto da placa exatamente como está: " r || r=""
 	r=${r^^}; r=${r//[ -]/_}
-	[ "$r" = FY_UZ801_V3.0 ] || para "este instalador só atende a FY_UZ801_V3.0. O backup ficou em $B; nada foi gravado."
-	ok "placa FY_UZ801_V3.0"
+	case "$r" in
+		FY_UZ801_V3.0|FY_UZ801_V2.1) ok "placa $r" ;;
+		*) para "este instalador só atende a FY_UZ801_V3.0 e a FY_UZ801_V2.1. O backup ficou em $B; nada foi gravado." ;;
+	esac
 }
 
 # --- backup -----------------------------------------------------------------

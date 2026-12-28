@@ -1,4 +1,4 @@
-# OpenWrt for the UZ801 V3.0 4G USB modem
+# OpenWrt for the UZ801 V3.0 and V2.1 4G USB modem
 
 [Português](README.md) | **English**
 
@@ -15,12 +15,14 @@ Replaces the Android system on this Chinese 4G USB stick with a lean OpenWrt, in
 | Text on the board | Color | Status |
 |---|---|---|
 | `FY_UZ801_V3.0` | blue | ready to use |
-| `FY_UZ801_V2.1` | green | **firmware in progress: do not flash it yet** |
+| `FY_UZ801_V2.1` | green | ready to use, with fewer 4G bands |
 | anything else | | not supported |
 
-The text is next to the Reset button:
+Both use the same image and the same installer. The text is next to the Reset button:
 
-![FY_UZ801_V3.0 text next to the Reset button](docs/imagens/placa-nome.jpg)
+| V3.0 | V2.1 |
+|---|---|
+| ![FY_UZ801_V3.0 text next to the Reset button](docs/imagens/placa-nome.jpg) | ![FY_UZ801_V2.1 text next to the Reset button](docs/imagens/placa-v21-nome.jpg) |
 
 The case color does not tell you which board is inside. V3.0 has been seen in these two, and V2.1 in one that looks like the black one:
 
@@ -28,11 +30,12 @@ The case color does not tell you which board is inside. V3.0 has been seen in th
 |---|---|
 | ![Stick with the black case](docs/imagens/capa-preta.jpg) | ![Stick with the white case](docs/imagens/capa-branca.jpg) |
 
-The V3.0 board inside:
+The boards inside (the V2.1 is shown without its shields):
 
-| Front | Back |
-|---|---|
-| ![Front of the board, with the SIM holder](docs/imagens/placa-frente.jpg) | ![Back of the board, with the shield](docs/imagens/placa-verso.jpg) |
+| | Front | Back |
+|---|---|---|
+| V3.0 | ![Front of the V3.0 board, with the SIM holder](docs/imagens/placa-frente.jpg) | ![Back of the V3.0 board, with the shield](docs/imagens/placa-verso.jpg) |
+| V2.1 | ![Front of the V2.1 board, with the SIM holder](docs/imagens/placa-v21-frente.jpg) | ![Back of the V2.1 board](docs/imagens/placa-v21-verso.jpg) |
 
 The script checks the chip, the security lock, the memory size and the partitions, and asks you to type the text printed on the board. If something does not match, it stops before writing.
 
@@ -66,7 +69,7 @@ The panel is at <http://192.168.80.1>, user `root`. Wi-Fi starts turned on with 
 
 | On screen | Meaning | What to type |
 |---|---|---|
-| `Digite o texto da placa exatamente como está` | type the board text exactly as printed | the text on **your** board; if it is not `FY_UZ801_V3.0`, stop |
+| `Digite o texto da placa exatamente como está` | type the board text exactly as printed | the text on **your** board; if it is not `FY_UZ801_V3.0` or `FY_UZ801_V2.1`, stop |
 | `Digite sim para continuar` | type "sim" to continue | `sim` |
 | `Senha do painel (mínimo 8)` | panel password, 8 to 63 characters, no accents | your password, or Enter to do it later in the panel |
 | `Senha do Wi-Fi (mínimo 8)` | Wi-Fi password, same rules | your password, or Enter to skip |
@@ -129,35 +132,47 @@ With the modem on, hold it for about 8 seconds and let go: this **erases the set
 
 ## Speed and temperature
 
-Measured on one modem, plugged into a laptop:
+Measured on one modem of each board, plugged into a laptop:
 
-| Measurement | Result |
-|---|---|
-| Claro 4G, over the USB port | 16 Mbit/s down, 11 to 15 up |
-| USB port, without 4G | 78 Mbit/s |
-| Wi-Fi, close to several routers | 9 to 17 Mbit/s |
-| Temperature in light use | 48 to 55 °C |
-| Temperature with 4G at full speed for 1 minute | up to 60 °C |
-| Temperature with all 4 cores busy for 10 minutes | 73 to 75 °C, stable |
+| Measurement | V3.0 | V2.1 |
+|---|---|---|
+| Claro 4G, over the USB port | 16 Mbit/s down, 11 to 15 up | 17 Mbit/s down, 14 up |
+| USB port, without 4G | 78 Mbit/s | not measured |
+| Wi-Fi, close to several routers | 5 to 17 Mbit/s | 12 to 45 Mbit/s |
+| Temperature in light use | 48 to 55 °C | 41 to 48 °C |
+| Temperature with 4G at full speed | up to 60 °C, for 1 minute | up to 53 °C, for 20 seconds |
+| Temperature with all 4 cores busy for 10 minutes | 73 to 75 °C, stable | not measured |
 
 The chip is limited to 800 MHz to run cooler, and the system slows it down further when it reaches 75 °C. Wi-Fi is 2.4 GHz only and is slower in places with many networks.
 
 ## What has been tested
 
-| Item | Status |
-|---|---|
-| OpenWrt on this board: USB, Wi-Fi, LEDs, panel | works on a real modem |
-| Backup, flashing and IMEI kept | works on a real modem |
-| Internet with a carrier SIM | works on a real modem, with a Claro SIM on 4G |
-| Reset button | works on a real modem |
-| Updating while keeping the settings | works on a real modem, from OpenWrt itself |
-| Recovery system | starts on a real modem |
-| Going back to Android (`--voltar-android`) | works on a real modem, in 18 minutes |
-| `instalar.sh`, from Android to OpenWrt with passwords | works on a real modem, in 18 minutes |
-| `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 14 cases |
-| `instalar.sh` turning on USB debugging by itself | not tested: it was already on in the real modem |
+| Item | V3.0 | V2.1 |
+|---|---|---|
+| OpenWrt: USB, Wi-Fi, LEDs, panel | works | works |
+| Backup, flashing and IMEI kept | works | works |
+| Internet with a Claro SIM on 4G | works | works |
+| Reset button | works | works |
+| `instalar.sh`, from Android to OpenWrt with passwords | works, in 18 minutes | works, in 18 minutes |
+| Going back to Android (`--voltar-android`) | works, in 18 minutes | not tested |
+| Updating while keeping the settings, from OpenWrt | works | not tested |
+| Recovery system | starts | not tested |
+| `instalar.sh`, with interrupted flashing and other failures | simulated modem only, 15 cases | simulated modem only |
 
-LTE bands: 1, 3, 5, 7, 8, 20, 38, 40 and 41. The modem does not have band 28 (700 MHz). Where the carrier only uses that band, it falls back to 3G or has no signal.
+"Works" means tested on one real modem of each board. The request the installer uses to turn on Android USB debugging worked on the V2.1, sent separately.
+
+## Bands
+
+As reported by the modem itself. Each one keeps its original radio firmware.
+
+| | V3.0 | V2.1 |
+|---|---|---|
+| 4G (LTE) | 1, 3, 5, 7, 8, 20, 38, 40, 41 | 1, 3, 5, 40 |
+| 3G | 1, 8 | 1 |
+
+Neither has band 28 (700 MHz). Where the carrier only uses missing bands, the modem falls back to 3G or has no signal.
+
+The panel shows "uz801 v3.0" as the model on both boards.
 
 You flash it at your own risk. The project comes with no warranty.
 

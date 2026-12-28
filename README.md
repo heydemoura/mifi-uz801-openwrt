@@ -1,4 +1,4 @@
-# OpenWrt para o modem 4G USB UZ801 V3.0
+# OpenWrt para o modem 4G USB UZ801 V3.0 e V2.1
 
 **Português** | [English](README.en.md)
 
@@ -13,12 +13,14 @@ Troca o Android do modem 4G USB chinês, aquele em formato de pen drive, por um 
 | Texto na placa | Cor | Situação |
 |---|---|---|
 | `FY_UZ801_V3.0` | azul | pronta para usar |
-| `FY_UZ801_V2.1` | verde | **firmware em construção: ainda não grave** |
+| `FY_UZ801_V2.1` | verde | pronta para usar, com menos bandas de 4G |
 | outro | | não serve |
 
-O texto fica ao lado do botão Reset:
+A imagem e o instalador são os mesmos para as duas. O texto fica ao lado do botão Reset:
 
-![Texto FY_UZ801_V3.0 ao lado do botão Reset](docs/imagens/placa-nome.jpg)
+| V3.0 | V2.1 |
+|---|---|
+| ![Texto FY_UZ801_V3.0 ao lado do botão Reset](docs/imagens/placa-nome.jpg) | ![Texto FY_UZ801_V2.1 ao lado do botão Reset](docs/imagens/placa-v21-nome.jpg) |
 
 A cor da capa não diz qual é a placa. A V3.0 já apareceu nestas duas, e a V2.1 em uma igual à preta:
 
@@ -26,11 +28,12 @@ A cor da capa não diz qual é a placa. A V3.0 já apareceu nestas duas, e a V2.
 |---|---|
 | ![Modem com a capa preta](docs/imagens/capa-preta.jpg) | ![Modem com a capa branca](docs/imagens/capa-branca.jpg) |
 
-A placa V3.0 por dentro:
+As placas por dentro (a V2.1 está sem as blindagens):
 
-| Frente | Verso |
-|---|---|
-| ![Frente da placa, com o suporte do chip](docs/imagens/placa-frente.jpg) | ![Verso da placa, com a blindagem](docs/imagens/placa-verso.jpg) |
+| | Frente | Verso |
+|---|---|---|
+| V3.0 | ![Frente da placa V3.0, com o suporte do chip](docs/imagens/placa-frente.jpg) | ![Verso da placa V3.0, com a blindagem](docs/imagens/placa-verso.jpg) |
+| V2.1 | ![Frente da placa V2.1, com o suporte do chip](docs/imagens/placa-v21-frente.jpg) | ![Verso da placa V2.1](docs/imagens/placa-v21-verso.jpg) |
 
 O script confere o chip, a trava de segurança, o tamanho da memória e as partições, e pede que você digite o texto da placa. Se algo não bater, ele para antes de gravar.
 
@@ -116,35 +119,47 @@ Com o modem ligado, segure por uns 8 segundos e solte: isso **apaga as configura
 
 ## Velocidade e temperatura
 
-Medidas feitas em um modem, conectado a um notebook:
+Medidas feitas em um modem de cada placa, conectado a um notebook:
 
-| Medida | Resultado |
-|---|---|
-| 4G da Claro, pelo cabo USB | 16 Mbit/s para baixar, 11 a 15 para enviar |
-| Cabo USB, sem 4G | 78 Mbit/s |
-| Wi-Fi, perto de vários roteadores | 9 a 17 Mbit/s |
-| Temperatura em uso leve | 48 a 55 °C |
-| Temperatura usando o 4G no máximo, por 1 minuto | até 60 °C |
-| Temperatura com os 4 núcleos ocupados, por 10 minutos | 73 a 75 °C, estável |
+| Medida | V3.0 | V2.1 |
+|---|---|---|
+| 4G da Claro, pelo cabo USB | 16 Mbit/s para baixar, 11 a 15 para enviar | 17 Mbit/s para baixar, 14 para enviar |
+| Cabo USB, sem 4G | 78 Mbit/s | não medido |
+| Wi-Fi, perto de vários roteadores | 5 a 17 Mbit/s | 12 a 45 Mbit/s |
+| Temperatura em uso leve | 48 a 55 °C | 41 a 48 °C |
+| Temperatura usando o 4G no máximo | até 60 °C, em 1 minuto | até 53 °C, em 20 segundos |
+| Temperatura com os 4 núcleos ocupados, por 10 minutos | 73 a 75 °C, estável | não medido |
 
 O chip é limitado a 800 MHz para esquentar menos, e o sistema reduz mais quando ele chega a 75 °C. O Wi-Fi é só de 2,4 GHz e rende menos em lugar com muitas redes.
 
 ## O que já foi testado
 
-| Item | Situação |
-|---|---|
-| OpenWrt nesta placa: USB, Wi-Fi, LEDs, painel | funciona em um modem real |
-| Backup, gravação e IMEI mantido | funciona em um modem real |
-| Internet com chip da operadora | funciona em um modem real, com chip da Claro no 4G |
-| Botão Reset | funciona em um modem real |
-| Atualizar mantendo as configurações | funciona em um modem real, pelo próprio OpenWrt |
-| Sistema de recuperação | abre em um modem real |
-| Volta ao Android (`--voltar-android`) | funciona em um modem real, em 18 minutos |
-| `instalar.sh`, do Android até o OpenWrt com senhas | funciona em um modem real, em 18 minutos |
-| `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado, 14 casos |
-| `instalar.sh` ligando sozinho a depuração USB | não testado: no modem real ela já estava ligada |
+| Item | V3.0 | V2.1 |
+|---|---|---|
+| OpenWrt: USB, Wi-Fi, LEDs, painel | funciona | funciona |
+| Backup, gravação e IMEI mantido | funciona | funciona |
+| Internet com chip da Claro no 4G | funciona | funciona |
+| Botão Reset | funciona | funciona |
+| `instalar.sh`, do Android até o OpenWrt com senhas | funciona, em 18 minutos | funciona, em 18 minutos |
+| Volta ao Android (`--voltar-android`) | funciona, em 18 minutos | não testado |
+| Atualizar mantendo as configurações, pelo OpenWrt | funciona | não testado |
+| Sistema de recuperação | abre | não testado |
+| `instalar.sh`, com quedas no meio da gravação e outras falhas | só em modem simulado, 15 casos | só em modem simulado |
 
-Bandas LTE: 1, 3, 5, 7, 8, 20, 38, 40 e 41. O modem não tem a banda 28 (700 MHz). Onde a operadora só usa essa banda, ele cai para 3G ou fica sem sinal.
+"Funciona" quer dizer testado em um modem real de cada placa. O pedido que o instalador usa para ligar a depuração USB do Android funcionou na V2.1, enviado à parte.
+
+## Bandas
+
+Informadas pelo próprio modem. O firmware do rádio é o original de cada um.
+
+| | V3.0 | V2.1 |
+|---|---|---|
+| 4G (LTE) | 1, 3, 5, 7, 8, 20, 38, 40, 41 | 1, 3, 5, 40 |
+| 3G | 1, 8 | 1 |
+
+Nenhuma das duas tem a banda 28 (700 MHz). Onde a operadora só usa bandas que faltam, o modem cai para 3G ou fica sem sinal.
+
+O painel mostra "uz801 v3.0" como modelo nas duas placas.
 
 Você grava por sua conta e risco. O projeto não tem garantia.
 

@@ -134,9 +134,13 @@ caso_radio_vazio() {
 	done < "$REPO/ferramentas/particoes-originais.txt"
 	cp --sparse=always "$MODEM/emmc.bin" "$MODEM/original.bin"; recusa "rádio estão vazios"
 }
+caso_placa_v21() {
+	roda 'fy_uz801_v2.1\nsim\n\n'; confere [ $? = 0 ]
+	confere estado_e instalado; confere radio_igual; confere sistema_igual
+}
 caso_outra_placa() {
 	local r
-	for r in FY_UZ801_V3.2 UZ801 ''; do
+	for r in FY_UZ801_V3.2 FY_UZ801_V2.0 UZ801 ''; do
 		roda "$r\\nsim\\n"; nega [ $? = 0 ]; confere intacto; liga "$MODEM"
 	done
 	confere grep -q "só atende" "$P/saida"
