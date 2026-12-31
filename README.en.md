@@ -138,7 +138,7 @@ The screenshots use made-up data.
 
 ## Keyboard and mouse over the network
 
-The modem can act as a USB keyboard and mouse for the computer it is plugged into, driven by another device on the local network. It starts off, with its port closed. The protocol, the Python client and what has been tested are in [docs/mifi-hid.en.md](docs/mifi-hid.en.md).
+The modem can act as a USB keyboard and mouse for the computer it is plugged into, driven by another device on the local network. The computer detects them as soon as the modem starts; control over the network starts off, with its port closed. The protocol, the Python client and what has been tested are in [docs/mifi-hid.en.md](docs/mifi-hid.en.md).
 
 ## LEDs
 

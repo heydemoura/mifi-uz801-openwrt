@@ -125,7 +125,7 @@ As telas usam dados inventados.
 
 ## Teclado e mouse pela rede
 
-O modem pode virar um teclado e um mouse USB do computador onde está ligado, comandados por outro aparelho da rede local. Vem desligado, com a porta fechada. O protocolo, o cliente em Python e o que foi testado estão em [docs/mifi-hid.md](docs/mifi-hid.md).
+O modem pode virar um teclado e um mouse USB do computador onde está ligado, comandados por outro aparelho da rede local. O computador os reconhece assim que o modem inicia; o controle pela rede vem desligado, com a porta fechada. O protocolo, o cliente em Python e o que foi testado estão em [docs/mifi-hid.md](docs/mifi-hid.md).
 
 ## LEDs
 
