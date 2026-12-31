@@ -116,7 +116,7 @@ Up to 6 keys can be held at once, plus modifiers. Large moves are split into sev
 4. Closing the connection, in any way, releases everything.
 5. If the modem stops reading, wait. It slows the sender down through TCP when about 1000 events are queued.
 
-Only one program should control at a time. All connections share the same keyboard and mouse, so the last report wins, and any of them leaving releases everything. There are 6 connections at most.
+Only one program should control at a time. All connections, including the panel's Controle page, share the same keyboard and mouse, so the last report wins, and any of them leaving releases everything. There are 6 connections at most, counting phones.
 
 ## Turning it on and off
 

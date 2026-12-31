@@ -136,9 +136,25 @@ Turned on and not logged in, Tailscale used about 35 MB of memory. Turned off, i
 
 The screenshots use made-up data.
 
+## Phone as a keyboard and mouse
+
+Connect the phone to the modem's Wi-Fi, open the panel and choose **Controle** (control) in the menu. The phone becomes the touchpad and keyboard of the computer the modem is plugged into, with nothing to install on either one. The page is in Portuguese.
+
+| | |
+|---|---|
+| ![Touchpad](docs/imagens/tela-controle.jpg) | ![Keyboard](docs/imagens/tela-controle-teclado.jpg) |
+
+- The keyboard and mouse start turned off, and go back to that when the modem restarts. Turning them on drops the internet over the cable for a few seconds.
+- Under Ajustes (settings), choose the layout configured on the computer: US English or Brazilian ABNT2. Accents only work on ABNT2.
+- Whoever has the panel password controls the computer. Without a panel password, the page does not work.
+- Open the panel with `http://`; with `https://` the page says so and does not connect.
+- Port 8088 only opens after someone signs in to the panel and opens the page, and closes when the modem restarts.
+
+Tested with a real phone on a modem with an HMUF02-V05 board, plugged into a Linux computer. Not tested on a UZ801 V3.0 or V2.1, nor with Windows or macOS.
+
 ## Keyboard and mouse over the network
 
-The modem can act as a USB keyboard and mouse for the computer it is plugged into, driven by another device on the local network. It starts off, with its port closed. The protocol, the Python client and what has been tested are in [docs/mifi-hid.en.md](docs/mifi-hid.en.md).
+The same service also takes commands from programs, over TCP. It starts off, with its port closed. The protocol, the Python client and what has been tested are in [docs/mifi-hid.en.md](docs/mifi-hid.en.md).
 
 ## LEDs
 

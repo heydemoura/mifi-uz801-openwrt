@@ -116,7 +116,7 @@ Dá para segurar até 6 teclas ao mesmo tempo, fora os modificadores. Movimentos
 4. Fechar a conexão, de qualquer jeito, solta tudo.
 5. Se o modem parar de ler, espere. Com cerca de 1000 eventos na fila, ele segura quem envia pelo próprio TCP.
 
-Só um programa deve controlar por vez. Todas as conexões usam o mesmo teclado e mouse: vale o último relatório, e a saída de qualquer uma solta tudo. São no máximo 6 conexões.
+Só um programa deve controlar por vez. Todas as conexões, incluindo a página Controle do painel, usam o mesmo teclado e mouse: vale o último relatório, e a saída de qualquer uma solta tudo. São no máximo 6 conexões, contando os celulares.
 
 ## Ligar e desligar
 

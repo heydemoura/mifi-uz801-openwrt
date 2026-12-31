@@ -123,9 +123,25 @@ Ligado e ainda sem conta, o Tailscale ocupou uns 35 MB de memória. Desligado, n
 
 As telas usam dados inventados.
 
+## Celular como teclado e mouse
+
+Conecte o celular ao Wi-Fi do modem, abra o painel e escolha **Controle** no menu. O celular vira a área de toque e o teclado do computador onde o modem está ligado, sem instalar nada em nenhum dos dois.
+
+| | |
+|---|---|
+| ![Área de toque](docs/imagens/tela-controle.jpg) | ![Teclado](docs/imagens/tela-controle-teclado.jpg) |
+
+- O teclado e o mouse começam desligados e voltam a ficar assim quando o modem reinicia. Ao ligar, a internet pelo cabo cai por alguns segundos.
+- Em Ajustes, escolha o layout configurado no computador: inglês ou ABNT2. Acentos só funcionam no ABNT2.
+- Quem tem a senha do painel controla o computador. Sem senha no painel, a página não funciona.
+- Abra o painel por `http://`; por `https://` a página avisa e não conecta.
+- A porta 8088 só abre depois que alguém entra no painel e abre a página, e fecha quando o modem reinicia.
+
+Testado com um celular real em um modem com a placa HMUF02-V05, ligado a um computador Linux. Não foi testado no UZ801 V3.0 nem no V2.1, nem com Windows ou macOS.
+
 ## Teclado e mouse pela rede
 
-O modem pode virar um teclado e um mouse USB do computador onde está ligado, comandados por outro aparelho da rede local. Vem desligado, com a porta fechada. O protocolo, o cliente em Python e o que foi testado estão em [docs/mifi-hid.md](docs/mifi-hid.md).
+O mesmo serviço também atende programas, por TCP. Vem desligado, com a porta fechada. O protocolo, o cliente em Python e o que foi testado estão em [docs/mifi-hid.md](docs/mifi-hid.md).
 
 ## LEDs
 
