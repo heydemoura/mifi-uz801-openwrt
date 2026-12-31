@@ -131,7 +131,7 @@ Conecte o celular ao Wi-Fi do modem, abra o painel e escolha **Controle** no men
 |---|---|
 | ![Área de toque](docs/imagens/tela-controle.jpg) | ![Teclado](docs/imagens/tela-controle-teclado.jpg) |
 
-- O teclado e o mouse começam desligados e voltam a ficar assim quando o modem reinicia. Ao ligar, a internet pelo cabo cai por alguns segundos.
+- O computador reconhece o teclado e o mouse sozinho quando o modem inicia. Dá para desligar em Ajustes, até o modem reiniciar. Para telas de BIOS UEFI, veja [a opção `bios`](docs/mifi-hid.md#ligar-e-desligar).
 - Em Ajustes, escolha o layout configurado no computador: inglês ou ABNT2. Acentos só funcionam no ABNT2.
 - Quem tem a senha do painel controla o computador. Sem senha no painel, a página não funciona.
 - Abra o painel por `http://`; por `https://` a página avisa e não conecta.

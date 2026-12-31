@@ -6,7 +6,7 @@ Sends keyboard and mouse events over TCP to the modem, which plays them on the c
 
 ## Using it
 
-It is off, with its port closed, until you create the key. Run this on the modem (over SSH, as `root`):
+The computer detects the keyboard and mouse as soon as the modem starts. Control over the network is what starts off, with its port closed, until you create the key. Run this on the modem (over SSH, as `root`):
 
 ```
 /etc/init.d/mifi-hid chave
@@ -15,12 +15,11 @@ It is off, with its port closed, until you create the key. Run this on the modem
 It prints the key and starts the service. Both survive a restart and an update. On the computer that will send the events, save the key in `~/.config/mifi-hid.key` and use the client in this repository, which needs only Python 3:
 
 ```
-ferramentas/mifi_hid.py enable
 ferramentas/mifi_hid.py type "Hello"
 ferramentas/mifi_hid.py send "KEYTAP CTRL+S" "MOVE 100 0" "CLICK LEFT"
 ```
 
-To turn it off for good: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop; /usr/libexec/mifi-hid-usb off`.
+To close control over the network: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop`. To stop the keyboard and mouse from appearing at all, see [Turning it on and off](#turning-it-on-and-off).
 
 **On a modem already installed**, copy the files without rebuilding the image:
 
@@ -28,6 +27,8 @@ To turn it off for good: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop; /usr/
 cd codigo/pacote/mifi-uz801/raiz
 tar c etc/init.d/mifi-hid usr/sbin/mifi-hid usr/libexec/mifi-hid-usb | ssh root@192.168.80.1 "tar x -o -C / && /etc/init.d/mifi-hid enable"
 ```
+
+Installed this way, the keyboard and mouse only appear after an `ENABLE` (`ferramentas/mifi_hid.py enable`) and are gone after a restart: what creates them at startup is `usb-gadget`, with the change in `codigo/patches/0003-teclado-e-mouse-usb.patch`, which only comes in a rebuilt image.
 
 ## Connection
 
@@ -120,7 +121,23 @@ Only one program should control at a time. All connections, including the panel'
 
 ## Turning it on and off
 
-The keyboard and mouse start **off** after each modem restart. `ENABLE` reconnects the USB port, so a computer using the modem over the cable loses its network for a few seconds. The answer is a `STATUS` with `switching=1`; another follows when it ends. If the USB network does not come back in 25 seconds, the modem undoes the change (`enabled=0`).
+The keyboard and mouse are **always present**: the modem creates them together with the USB port when it starts, and the computer detects them by itself, with or without an operating system, a network driver or a key. They only receive events from someone who signed in.
+
+`DISABLE` removes both until an `ENABLE` or a modem restart. Each change reconnects the USB port, so a computer using the modem over the cable loses its network for a few seconds. The answer is a `STATUS` with `switching=1`; another follows when it ends.
+
+The port also reconnects once, about 5 seconds after being plugged in, when the computer does not take the NCM network (Windows 10 and BIOS screens, for example) and the modem switches to RNDIS. The keyboard and mouse come right back.
+
+Two options live in `/etc/config/usbgadget` and apply after a restart:
+
+```
+uci set usbgadget.hid=function
+uci set usbgadget.hid.bios=1
+uci commit usbgadget
+```
+
+**`enabled=0`** (in place of the `bios` line): the keyboard and mouse never appear at startup.
+
+**`bios=1`**: UEFI may ignore the keyboard of a USB device that presents itself as composite (class `EF/02/01`), like this one. The option changes the class to `0`. It is not the default because Windows uses that class to recognise the network: with `bios=1`, internet over the cable may not work there. Wi-Fi is not affected.
 
 ## Keys
 
@@ -146,4 +163,4 @@ Absolute pointer position, media keys, and reading the Caps Lock light.
 
 ## What has been tested
 
-On one MSM8916 stick with an HMUF02-V05 board, running OpenWrt 25.12.7 with kernel 6.12.122, plugged into a Linux computer. **Not tested on a UZ801 V3.0 or V2.1**, nor with Windows, macOS or a BIOS screen. This project's image has the same kernel version, with USB HID support built in.
+On one MSM8916 stick with an HMUF02-V05 board, running OpenWrt 25.12.7 with kernel 6.12.122, plugged into a Linux computer, including after the switch from NCM to RNDIS. Also on a virtual machine's BIOS screens, with no operating system: SeaBIOS with the default settings, and UEFI (EDK2) with `bios=1`. **Not tested on a UZ801 V3.0 or V2.1**, nor with Windows, macOS or a physical computer's BIOS. This project's image has the same kernel version, with USB HID support built in.

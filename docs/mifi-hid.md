@@ -6,7 +6,7 @@ Leva eventos de teclado e mouse por TCP até o modem, que os repete no computado
 
 ## Como usar
 
-Vem desligado, com a porta fechada, até você criar a chave. No modem (por SSH, como `root`):
+O computador reconhece o teclado e o mouse assim que o modem inicia. O controle pela rede é que vem desligado, com a porta fechada, até você criar a chave. No modem (por SSH, como `root`):
 
 ```
 /etc/init.d/mifi-hid chave
@@ -15,12 +15,11 @@ Vem desligado, com a porta fechada, até você criar a chave. No modem (por SSH,
 O comando mostra a chave e liga o serviço. Os dois continuam depois de reiniciar e de atualizar. No computador que vai enviar os eventos, salve a chave em `~/.config/mifi-hid.key` e use o cliente deste repositório, que só precisa do Python 3:
 
 ```
-ferramentas/mifi_hid.py enable
 ferramentas/mifi_hid.py --layout abnt2 type "Olá"
 ferramentas/mifi_hid.py send "KEYTAP CTRL+S" "MOVE 100 0" "CLICK LEFT"
 ```
 
-Para desligar de vez: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop; /usr/libexec/mifi-hid-usb off`.
+Para fechar o controle pela rede: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop`. Para o teclado e o mouse não aparecerem mais, veja [Ligar e desligar](#ligar-e-desligar).
 
 **Em um modem já instalado**, copie os arquivos sem recompilar a imagem:
 
@@ -28,6 +27,8 @@ Para desligar de vez: `rm /etc/mifi/hid.key; /etc/init.d/mifi-hid stop; /usr/lib
 cd codigo/pacote/mifi-uz801/raiz
 tar c etc/init.d/mifi-hid usr/sbin/mifi-hid usr/libexec/mifi-hid-usb | ssh root@192.168.80.1 "tar x -o -C / && /etc/init.d/mifi-hid enable"
 ```
+
+Assim o teclado e o mouse só aparecem depois de um `ENABLE` (`ferramentas/mifi_hid.py enable`), e somem ao reiniciar: quem os cria na partida é o `usb-gadget`, com a mudança de `codigo/patches/0003-teclado-e-mouse-usb.patch`, que só vem na imagem recompilada.
 
 ## Conexão
 
@@ -120,7 +121,23 @@ Só um programa deve controlar por vez. Todas as conexões, incluindo a página 
 
 ## Ligar e desligar
 
-O teclado e o mouse começam **desligados** sempre que o modem reinicia. `ENABLE` reconecta a porta USB, e o computador que usa o modem pelo cabo fica sem rede por alguns segundos. A resposta é um `STATUS` com `switching=1`; outro vem no fim. Se a rede USB não voltar em 25 segundos, o modem desfaz a mudança (`enabled=0`).
+O teclado e o mouse estão **sempre presentes**: o modem os cria junto com a porta USB, ao iniciar, e o computador os reconhece sozinho, com ou sem sistema operacional, driver de rede ou chave criada. Eles só recebem eventos de quem entrou.
+
+`DISABLE` tira os dois até um `ENABLE` ou até o modem reiniciar. Cada mudança reconecta a porta USB, e o computador que usa o modem pelo cabo fica sem rede por alguns segundos. A resposta é um `STATUS` com `switching=1`; outro vem no fim.
+
+A porta também se reconecta uma vez, uns 5 segundos depois de ligada, quando o computador não aceita a rede NCM (Windows 10 e telas de BIOS, por exemplo) e o modem troca para RNDIS. O teclado e o mouse voltam em seguida.
+
+Duas opções ficam em `/etc/config/usbgadget` e valem depois de reiniciar:
+
+```
+uci set usbgadget.hid=function
+uci set usbgadget.hid.bios=1
+uci commit usbgadget
+```
+
+**`enabled=0`** (no lugar da linha `bios`): o teclado e o mouse nunca aparecem ao iniciar.
+
+**`bios=1`**: o UEFI pode ignorar o teclado de um aparelho USB que se apresenta como composto (classe `EF/02/01`), como este. A opção muda a classe para `0`. Não é o padrão porque o Windows usa aquela classe para reconhecer a rede: com `bios=1`, a internet pelo cabo pode não funcionar nele. O Wi-Fi não muda.
 
 ## Teclas
 
@@ -146,4 +163,4 @@ Posição absoluta do ponteiro, teclas de mídia e leitura da luz do Caps Lock.
 
 ## O que já foi testado
 
-Em um modem MSM8916 com a placa HMUF02-V05, com OpenWrt 25.12.7 e kernel 6.12.122, ligado a um computador Linux. **Não foi testado no UZ801 V3.0 nem no V2.1**, nem com Windows, macOS ou tela de BIOS. A imagem deste projeto usa a mesma versão do kernel, com o suporte a USB HID embutido.
+Em um modem MSM8916 com a placa HMUF02-V05, com OpenWrt 25.12.7 e kernel 6.12.122, ligado a um computador Linux, inclusive depois da troca de NCM para RNDIS. Também em telas de BIOS de uma máquina virtual, sem sistema operacional: SeaBIOS com a configuração padrão, e UEFI (EDK2) com `bios=1`. **Não foi testado no UZ801 V3.0 nem no V2.1**, nem com Windows, macOS ou a BIOS de um computador real. A imagem deste projeto usa a mesma versão do kernel, com o suporte a USB HID embutido.

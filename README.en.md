@@ -144,7 +144,7 @@ Connect the phone to the modem's Wi-Fi, open the panel and choose **Controle** (
 |---|---|
 | ![Touchpad](docs/imagens/tela-controle.jpg) | ![Keyboard](docs/imagens/tela-controle-teclado.jpg) |
 
-- The keyboard and mouse start turned off, and go back to that when the modem restarts. Turning them on drops the internet over the cable for a few seconds.
+- The computer detects the keyboard and mouse by itself when the modem starts. They can be turned off under Ajustes (settings) until the modem restarts. For UEFI BIOS screens, see [the `bios` option](docs/mifi-hid.en.md#turning-it-on-and-off).
 - Under Ajustes (settings), choose the layout configured on the computer: US English or Brazilian ABNT2. Accents only work on ABNT2.
 - Whoever has the panel password controls the computer. Without a panel password, the page does not work.
 - Open the panel with `http://`; with `https://` the page says so and does not connect.
